@@ -78,3 +78,35 @@ Both scenarios report `[1842]`. How the records were collected determines how to
 3. **Account for routine changes.** Compare an unexpected boot file or kernel module record against approved updates and change records. Record the finding, timestamp, source, and explanation. Escalate unexplained findings to the incident response team. [MITRE ATT&CK T1014](https://attack.mitre.org/techniques/T1014/)
 
 **Mini case.** PID `1842` appears in both records. Its start time is 15:02:01 in the first record and 15:02:12 in the second. The shared PID leaves the process identity unresolved. Check whether the first process exited and its PID was reused. [Linux kernel /proc documentation](https://www.kernel.org/doc/html/latest/filesystems/proc.html)
+
+## Araştırma dosyası / Research dossier
+
+### Türkçe
+
+**Bir rootkit şüphesinde hangi kanıt neyi gösterir?**
+
+| Kaynak veya kontrol | Sağladığı kanıt | Kapsam sınırı |
+| --- | --- | --- |
+| Merkezi günlükler | Sunucunun daha önce kayda geçirdiği olayları zaman çizelgesine yerleştirir. | Olay hiç üretilmediyse veya merkezi sisteme ulaşmadıysa boşluk kalır. Alınma saati, olay saatiyle aynı olmayabilir. [NIST SP 800-86, böl. 5 ve 7](https://csrc.nist.gov/pubs/sp/800/86/final) |
+| Çekirdek modülü imzası | İmza zorunluysa, yüklenen modülün yapılandırılmış güven anahtarlarıyla doğrulanmasını sağlar. | İmzanın geçerli olması, modül davranışının güvenli olduğunu tek başına göstermez. Kapsam, modül yükleme yoludur. [Linux modül imzalama belgeleri](https://docs.kernel.org/admin-guide/module-signing.html) |
+| IMA ölçümü ve doğrulaması | Ölçüm, politika kapsamındaki dosyaları kayda alır. Doğrulama, imza veya özet denetimi başarısız olduğunda politikaya göre erişimi engelleyebilir. | Yorum için hangi dosyaların, hangi olayda ve hangi politikayla kapsandığını bilmek gerekir. [Linux IMA: ölçüm ve doğrulama](https://ima-doc.readthedocs.io/en/latest/ima-concepts.html) |
+| dm-verity | Salt okunur bir blok aygıtından okunan verilerin bütünlüğünü bir özet ağacıyla doğrular. | Koruma, güvenilir bir kök özete ve doğrulanan aygıta bağlıdır. Başka bir yazılabilir birim hakkında güvence vermez. [Linux dm-verity belgeleri](https://docs.kernel.org/admin-guide/device-mapper/verity.html) |
+
+**Vaka, ilk 15 dakika.** Kurgu sunucu A için merkezi günlükte 21.04.08’de bir hizmet başlangıcı var. 21.04.10’da alınan yerel süreç listesinde hizmet görünmüyor. 21.04.11’deki ağ kaydında aynı sunucudan bir bağlantı var, ancak kayıtta PID bulunmuyor. İlk hipotezler hizmetin kısa süre çalışıp kapanması, süreç listesinin bir konteynerle sınırlı olması ve yerel görünümün güvenilmez olması. Her hipotez için bir sonraki gözlemi yaz. Örneğin merkezi günlükte hizmetin çıkış kaydını ara ve listenin hangi ad alanından geldiğini doğrula. Ağ bağlantısını hizmete atfetmek için ayrı bir eşleştirme kaydı gerekir. Bu verilerle olay **incelemeye değer, henüz doğrulanmamış** olarak kaydedilir.
+
+**Kanıtı koru.** Süreçler ve bağlantılar zamanla değişir, bellek içeriği yeniden başlatmada kaybolabilir. Müdahale ekibi toplama ve izolasyon sırasını olayın yayılma riski ve veri kaybını birlikte değerlendirerek belirler. Çalışma kopyasını özgün kanıttan ayrı tut ve toplama zamanı, araç, kapsam ve dosya özetini kaydet. Dosya özeti, kaydın toplamadan bu yana değişip değişmediğini denetlemeye yarar. Kaydın kaynakta doğru üretildiği ayrı bir sorudur. [NIST SP 800-86, böl. 3.2 ve 5.2](https://csrc.nist.gov/pubs/sp/800/86/final)
+
+### English
+
+**What does each source establish when you suspect a rootkit?**
+
+| Source or control | Evidence it provides | Scope limit |
+| --- | --- | --- |
+| Central logs | Place events previously recorded by a host on a timeline. | Gaps remain if an event was never emitted or delivered. Ingestion time can differ from event time. [NIST SP 800-86, ch. 5 and 7](https://csrc.nist.gov/pubs/sp/800/86/final) |
+| Kernel module signatures | When enforcement is active, the kernel verifies loaded modules against configured trust keys. | A valid signature alone gives no assurance about behavior. This control covers the module loading path. [Linux module signing documentation](https://docs.kernel.org/admin-guide/module-signing.html) |
+| IMA measurement and appraisal | Measurement logs files covered by policy. Appraisal can deny access after a failed signature or digest check. | Interpretation requires knowing which files and triggering events the policy covers. [Linux IMA concepts](https://ima-doc.readthedocs.io/en/latest/ima-concepts.html) |
+| dm-verity | Verifies data read from a read-only block device against a hash tree. | Protection depends on a trusted root digest and applies to the verified device. A separate writable volume is outside that scope. [Linux dm-verity documentation](https://docs.kernel.org/admin-guide/device-mapper/verity.html) |
+
+**Case, the first 15 minutes.** A central log records a service startup on fictional host A at 21:04:08. The local process snapshot at 21:04:10 omits it. A network record at 21:04:11 shows a connection from the same host and contains no PID. Start with three hypotheses: the service exited quickly, the snapshot covered a container, or the local view was unreliable. Write down a follow-up observation for each. For example, look for a service exit event and verify the snapshot’s PID namespace. Attributing the connection to the service requires a separate correlation record. At this stage the case is **worth investigating and still unconfirmed**.
+
+**Preserve the evidence.** Processes and connections change over time, and a reboot can erase memory evidence. The response team chooses the order of collection and isolation based on the risks of spread and data loss. Keep working copies separate from originals and record the acquisition time, tool, scope, and file digest. The digest can reveal changes after acquisition. The accuracy of the original source needs its own assessment. [NIST SP 800-86, sec. 3.2 and 5.2](https://csrc.nist.gov/pubs/sp/800/86/final)
