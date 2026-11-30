@@ -60,3 +60,21 @@ for başlık, yerel_kayıt, bağımsız_kayıt in senaryolar:
 Her iki senaryoda da fark `[1842]` çıkar. Aynı çıktı, kayıtların nasıl alındığına bağlı olarak farklı yorumlanabilir.
 
 Both scenarios report `[1842]`. How the records were collected determines how to interpret that result.
+
+## Bulguyu doğrulama / Corroborating a finding
+
+### Türkçe
+
+1. **Ölçümleri eşleştir.** Aynı makineyi ve aynı zaman aralığını karşılaştır. Yerel kaydın ana makineden mi konteynerden mi alındığını ve hangi süreçleri görmesine izin verildiğini not et. Farklı PID ad alanları veya süreç erişim izinleri farklı listeler üretebilir. [Linux çekirdeği /proc belgeleri](https://www.kernel.org/doc/html/latest/filesystems/proc.html)
+2. **Bağımsız kanıt ara.** İki araç aynı çekirdek verisini okuyorsa görüşleri bağımsız sayılmaz. Önceden merkezi sisteme gönderilmiş bir hizmet başlatma günlüğü veya güvenilir bir dosya bütünlüğü kaydı gibi farklı bir kaynağa bak. Her kaynağın hangi soruyu yanıtladığını belirle. Örneğin bir ağ kaydı bağlantıyı gösterebilir, ancak süreç kimliğini kendi başına doğrulamaz. [MITRE ATT&CK T1014](https://attack.mitre.org/techniques/T1014/)
+3. **Olağan değişiklikleri hesaba kat.** Beklenmeyen bir açılış dosyası veya çekirdek modülü kaydını yetkili güncelleme ve değişiklik kayıtlarıyla karşılaştır. Bulguyu saat, kaynak ve açıklamasıyla kaydet. Açıklanamayan bulguları olay müdahale ekibine ilet. [MITRE ATT&CK T1014](https://attack.mitre.org/techniques/T1014/)
+
+**Mini vaka.** `1842` iki kayıtta da görünüyor. İlk kayıtta başlangıç saati 15.02.01, ikincisinde 15.02.12. PID aynı olsa da süreç kimliğinin eşleştiği doğrulanmadı. İlk sürecin kapanıp numaranın yeniden kullanılıp kullanılmadığını araştır. [Linux çekirdeği /proc belgeleri](https://www.kernel.org/doc/html/latest/filesystems/proc.html)
+
+### English
+
+1. **Match the observations.** Compare records from the same host and time window. Note whether each was collected from the host or a container and which processes the collector could see. Different PID namespaces or access permissions can produce different lists. [Linux kernel /proc documentation](https://www.kernel.org/doc/html/latest/filesystems/proc.html)
+2. **Find independent evidence.** Two tools reading the same kernel data share a source. Check a separate source, such as a service-start event already forwarded to a central log or a trusted file integrity record. Identify what each source can establish. A network record can show a connection, for example, while process attribution requires additional evidence. [MITRE ATT&CK T1014](https://attack.mitre.org/techniques/T1014/)
+3. **Account for routine changes.** Compare an unexpected boot file or kernel module record against approved updates and change records. Record the finding, timestamp, source, and explanation. Escalate unexplained findings to the incident response team. [MITRE ATT&CK T1014](https://attack.mitre.org/techniques/T1014/)
+
+**Mini case.** PID `1842` appears in both records. Its start time is 15:02:01 in the first record and 15:02:12 in the second. The shared PID leaves the process identity unresolved. Check whether the first process exited and its PID was reused. [Linux kernel /proc documentation](https://www.kernel.org/doc/html/latest/filesystems/proc.html)
