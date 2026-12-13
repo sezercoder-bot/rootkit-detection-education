@@ -4,6 +4,37 @@
 
 [Türkçe](#türkçe) · [English](#english) · [Python örneği / Python example](#python)
 
+## Çevrimdışı laboratuvar / Offline lab
+
+[process_lab.py](process_lab.py) · Python 3.9+
+
+```sh
+python process_lab.py
+python process_lab.py --case 6 --lang en
+```
+
+**Türkçe** · Altı kurgu kaydı aynı makinenin başlangıç kaydıyla karşılaştır. Her süreç `(PID, başlangıç saati)` çiftidir. L soldaki referansı, R seçilen kaydı gösterir. `L − R` yalnızca referansta görülen kimliklerdir. Program bellekteki örneklerle çalışır.
+
+**English** · Compare six fictional snapshots against a baseline from the same host. Every process is a `(PID, start time)` pair. L is the reference and R is the selected snapshot. `L − R` lists identities seen only in the reference. The program uses built-in data.
+
+| # | Önce tahmin et | Predict before running |
+| --- | --- | --- |
+| 1 | Kayıtlar uyuşursa hangi zaman aralığını açıklayabilirsin? | What interval does agreement cover? |
+| 2 | Eksik hizmeti hangi kayıtla araştırırsın? | Which record could explain the missing service? |
+| 3 | Üç saniye içinde ne değişebilir? | What might change in three seconds? |
+| 4 | Konteyner ve makine aynı süreçleri görür mü? | Do host and container have the same view? |
+| 5 | A kaynağının iki kopyası kaç bağımsız gözlem sağlar? | How many independent observations do two copies of A provide? |
+| 6 | PID 1842 iki listede de var. Başlangıç saati neyi değiştiriyor? | Both lists contain PID 1842. What changes when you include start times? |
+
+<details>
+<summary>6. vaka çözümü / Case 6 walkthrough</summary>
+
+09:42:17’de başlayan kayıt yalnızca L’de, 10:00:02’de başlayan kayıt yalnızca R’de görünür. PID üzerinden yapılan karşılaştırma bu farkı kaçırır. Zaman aralığındaki çıkış ve yeniden başlama kayıtlarını iste.
+
+The identity starting at 09:42:17 appears only in L. The one starting at 10:00:02 appears only in R. A PID-only comparison would miss the change. Ask for exit and restart records between the two samples.
+
+</details>
+
 ## Türkçe
 
 Rootkit, bir sistemdeki süreçlerin, dosyaların veya bağlantıların varlığını saklamak için kullanılabilen bir yazılım veya teknikler bütünüdür. Kullanıcı alanında bir gözlem aracının sunduğu liste yanıltıcı olabilir. Çekirdek düzeyinde ise aynı bilgiyi sağlayan birden fazla araç, aynı güvenilmez kaynağa dayanabilir. Bu yüzden iki komutun aynı sonucu vermesi, iki bağımsız gözlem sayılmaz. [MITRE ATT&CK T1014](https://attack.mitre.org/techniques/T1014/)
