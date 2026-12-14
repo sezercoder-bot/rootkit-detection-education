@@ -141,3 +141,15 @@ Both scenarios report `[1842]`. How the records were collected determines how to
 **Case, the first 15 minutes.** A central log records a service startup on fictional host A at 21:04:08. The local process snapshot at 21:04:10 omits it. A network record at 21:04:11 shows a connection from the same host and contains no PID. Start with three hypotheses: the service exited quickly, the snapshot covered a container, or the local view was unreliable. Write down a follow-up observation for each. For example, look for a service exit event and verify the snapshot’s PID namespace. Attributing the connection to the service requires a separate correlation record. At this stage the case is **worth investigating and still unconfirmed**.
 
 **Preserve the evidence.** Processes and connections change over time, and a reboot can erase memory evidence. The response team chooses the order of collection and isolation based on the risks of spread and data loss. Keep working copies separate from originals and record the acquisition time, tool, scope, and file digest. The digest can reveal changes after acquisition. The accuracy of the original source needs its own assessment. [NIST SP 800-86, sec. 3.2 and 5.2](https://csrc.nist.gov/pubs/sp/800/86/final)
+
+## Altı vakalık alıştırma / Six-case workshop
+
+~~~sh
+python3 workshop.py
+python3 workshop.py --answers match match match match match match
+python3 -m unittest test_workshop
+~~~
+
+İlk komut yalnızca kurgu kayıtları gösterir. İkinci komuttaki deneme yanıtlarını değiştir. Önce kaynak, zaman ve kapsamı incele. Aynı PID farklı başlangıçlarla görünüyorsa `pid` etiketini de ekle. Birden çok etiket için `+` kullan.
+
+Choose `match` or `difference` only for independent observations with matching scope and time. Otherwise mark the applicable limitations with `time`, `scope` or `source`. Add `pid` for reused identifiers in the same scope. Use `--lang en` with your answers to review missed and extra labels. The exercise cannot establish compromise.
