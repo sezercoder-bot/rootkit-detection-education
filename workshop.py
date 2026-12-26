@@ -15,13 +15,17 @@ def cases():
 
 
 def review(answers, lang):
+    if lang not in NOTES:
+        raise ValueError(f"Unsupported language: {lang}")
     tasks = list(cases())
     if len(answers) != len(tasks):
         raise ValueError("Provide one answer per case")
     result = []
     for (number, _, expected), answer in zip(tasks, answers):
-        selected = set(answer.lower().strip().split("+"))
-        if not selected or selected - NOTES[lang].keys():
+        if not isinstance(answer, str):
+            raise ValueError(f"Check answer {number}")
+        selected = {token.strip() for token in answer.lower().split("+")}
+        if selected - NOTES[lang].keys():
             raise ValueError(f"Check answer {number}")
         result.append({"case": number, "correct": selected == set(expected),
                        "missed": sorted(set(expected) - selected),
