@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest -v
+      - run: python3 process_lab.py --lang tr > /dev/null
+      - run: python3 process_lab.py --lang en > /dev/null
+      - run: python3 workshop.py --lang tr --answers match difference time scope source pid+time > /dev/null
